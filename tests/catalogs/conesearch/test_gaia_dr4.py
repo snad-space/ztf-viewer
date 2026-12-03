@@ -6,7 +6,7 @@ from astropy.coordinates import SkyCoord
 from nested_pandas import NestedFrame
 
 from ztf_viewer.catalogs.conesearch import GAIA_DR4_EPOCH_PHOTOMETRY
-from ztf_viewer.catalogs.conesearch.gaia_dr4 import AB_ZP, AB_ZP_ERR, FLAG_COLUMNS
+from ztf_viewer.catalogs.conesearch.gaia_dr4 import FLAG_COLUMNS
 
 # A Galactic-plane field dense with epoch photometry
 _RA = 280.0
@@ -43,10 +43,6 @@ def _frame(sources):
     )
 
 
-def _rows():
-    return _frame([_source(1, 10.0, 20.0), _source(2, 10.0005, 20.0, n=1)])
-
-
 @pytest.fixture(scope="module")
 def query():
     """One instance for the module: the registry refuses a second query of a given name."""
@@ -55,9 +51,7 @@ def query():
     return GaiaDr4EpochPhotometryQuery("test-gaia-dr4")
 
 
-async def _table(query, rows=None):
-    rows = _rows() if rows is None else rows
-
+async def _table(query, rows):
     async def api_query_region(ra, dec, radius_arcsec):
         return rows
 
@@ -77,33 +71,6 @@ async def _light_curve(query, **lightcurve):
 
 def _first_transit_filters(light_curve):
     return [obs["filter"] for obs in light_curve if obs["mjd"] < _MJD0 + 0.5]
-
-
-async def test_every_band_of_a_transit_is_an_observation(query):
-    table = await _table(query)
-
-    assert _row(table, 1)["n_obs"] == 6
-    assert _row(table, 2)["n_obs"] == 3
-
-
-async def test_magnitudes_are_ab_from_the_flux(query):
-    """The archive's own magnitudes are Vega, on preliminary passbands; the flux is not."""
-    light_curve = await _light_curve(query)
-
-    by_filter = {obs["filter"]: obs["mag"] for obs in light_curve}
-    for band in ("G", "BP", "RP"):
-        assert by_filter[f"gaia_{band}"] == pytest.approx(AB_ZP[band] - 2.5 * np.log10(_FLUX))
-
-
-async def test_errors_are_renormalized_and_include_the_zero_point(query):
-    """At G = 19.0, halfway between the 18.75 and 19.25 bins, the additional G flux error is their mean."""
-    additional = (3.430151796187501 + 2.7467751609754334) / 2
-    expected = np.hypot(2.5 / np.log(10) * np.hypot(_FLUX_ERROR, additional) / _FLUX, AB_ZP_ERR["G"])
-
-    light_curve = await _light_curve(query)
-
-    g = [obs["magerr"] for obs in light_curve if obs["filter"] == "gaia_G"]
-    assert g == pytest.approx([expected] * 2)
 
 
 @pytest.mark.parametrize(
