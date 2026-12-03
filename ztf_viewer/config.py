@@ -80,6 +80,13 @@ SIMBAD_SERVERS = ["simbad.cds.unistra.fr", "simbad.harvard.edu"]
 # Per host, so a dead main host leaves time to ask the mirror. The mirror needs 10-20s to answer
 # a cone search with the measurement joins `SimbadQuery` asks for.
 SIMBAD_SERVER_TIMEOUT = (3.0, 20.0)  # (connect, read), seconds
+# Sesame name resolver hosts, main first; the rest are VizieR mirrors.
+SESAME_SERVERS = [
+    "https://cds.unistra.fr/cgi-bin/nph-sesame",
+    "https://vizier.cfa.harvard.edu/viz-bin/nph-sesame",
+    "https://vizier.idia.ac.za/viz-bin/nph-sesame",
+]
+SESAME_TIMEOUT = (3.0, 5.0)  # (connect, read) per host, seconds
 
 # Must stay well under the deployed proxy's live 60s read-timeout default, in ms.
 WEBSOCKET_HEARTBEAT_INTERVAL_MS = int(os.environ.get("WEBSOCKET_HEARTBEAT_INTERVAL_MS", "20000"))
