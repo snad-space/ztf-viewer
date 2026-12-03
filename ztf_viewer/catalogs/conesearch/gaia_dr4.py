@@ -67,6 +67,11 @@ def _load_additional_flux_errors() -> dict[str, tuple[np.ndarray, np.ndarray]]:
 ADDITIONAL_FLUX_ERRORS = _load_additional_flux_errors()
 
 
+def gaia_dr4_url(source_id) -> str:
+    """The source's page in the DR4 browser."""
+    return f"https://bhumi.flatironinstitute.org/dr4/?{urllib.parse.urlencode({'source_id': source_id})}"
+
+
 def _has_any_bit(values, bits) -> np.ndarray:
     return (np.asarray(values, dtype=np.int64) & bits) != 0
 
@@ -192,4 +197,4 @@ class GaiaDr4EpochPhotometryQuery(_BaseHatsQuery, _BaseLightCurveQuery):
         return row["light_curve"].to_dict("records")
 
     def get_url(self, id, row=None):
-        return f"https://bhumi.flatironinstitute.org/dr4/?{urllib.parse.urlencode({'source_id': id})}"
+        return gaia_dr4_url(id)

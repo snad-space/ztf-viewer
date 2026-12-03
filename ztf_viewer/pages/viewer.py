@@ -887,17 +887,31 @@ async def get_layout(pathname, search):
             ),
             html.Div(
                 [
-                    html.H2("Gaia DR3"),
+                    html.H2("Gaia DR4"),
                     dcc.Input(
                         value="1",
-                        id={"type": "search-radius", "index": "gaia-dr3"},
+                        id={"type": "search-radius", "index": "gaia-dr4"},
                         placeholder="Search radius, arcsec",
                         type="number",
                     ),
                     " search radius, arcsec",
-                    loading_div("gaia-dr3-table"),
+                    loading_div("gaia-dr4-table"),
                 ],
-                id="gaia-dr3",
+                id="gaia-dr4",
+            ),
+            html.Div(
+                [
+                    html.H2("Gaia DR4 Variability"),
+                    dcc.Input(
+                        value="1",
+                        id={"type": "search-radius", "index": "gaia-dr4-variability"},
+                        placeholder="Search radius, arcsec",
+                        type="number",
+                    ),
+                    " search radius, arcsec",
+                    loading_div("gaia-dr4-variability-table"),
+                ],
+                id="gaia-dr4-variability",
             ),
             html.Div(
                 [
@@ -2747,7 +2761,9 @@ async def set_table(radius, oid, dr, catalog):
 
 # Light-curve sources only: their cone-search tables say nothing the light-curve checkbox does
 # not, so the page has no section for them.
-CATALOGS_WITHOUT_TABLE = frozenset({"zubercal-dr20", "tess", "skymapper-dr4", "macho", "fink-lsst"})
+CATALOGS_WITHOUT_TABLE = frozenset(
+    {"zubercal-dr20", "tess", "skymapper-dr4", "macho", "fink-lsst", "gaia-dr4-epoch-photometry"}
+)
 
 
 def set_tables():

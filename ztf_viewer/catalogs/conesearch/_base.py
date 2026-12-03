@@ -10,10 +10,12 @@ import urllib.parse
 from typing import ClassVar
 
 import httpx
+import numpy as np
 import pandas as pd
+import pyarrow as pa
 from astropy.coordinates import SkyCoord
 from astropy.cosmology import FlatLambdaCDM
-from astropy.table import Table
+from astropy.table import MaskedColumn, Table
 from astroquery.utils.commons import TableList
 from astroquery.vizier import Vizier
 from nested_pandas import NestedFrame, read_parquet
@@ -390,6 +392,19 @@ class _BaseCatalogApiQuery(_BaseCatalogQuery):
         return f"{self._base_api_url}?{query_string}"
 
 
+def _masked_column(series: pd.Series) -> MaskedColumn:
+    """An Arrow-backed column with its nulls masked; `Table.from_pandas` refuses string_view."""
+    arr = pa.array(series.array)
+    if isinstance(arr, pa.ChunkedArray):
+        arr = arr.combine_chunks()
+    mask = arr.is_null().to_numpy(zero_copy_only=False)
+    if pa.types.is_string_view(arr.type) or pa.types.is_string(arr.type) or pa.types.is_large_string(arr.type):
+        values = np.asarray(arr.cast(pa.large_string()).fill_null("").to_pylist(), dtype=str)
+    else:
+        values = arr.to_numpy(zero_copy_only=False)
+    return MaskedColumn(values, mask=mask)
+
+
 class _BaseHatsQuery(_BaseCatalogQuery):
     """A cone search over one HATS catalog quering hats-api"""
 
@@ -441,7 +456,7 @@ class _BaseHatsQuery(_BaseCatalogQuery):
         return self._table_from_rows(df)
 
     def _table_from_rows(self, df: NestedFrame) -> Table:
-        return Table.from_pandas(df)
+        return Table({name: _masked_column(df[name]) for name in df.columns})
 
 
 class _BaseVizierQuery(_BaseCatalogQuery):
