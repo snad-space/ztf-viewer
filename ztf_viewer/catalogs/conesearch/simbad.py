@@ -157,7 +157,8 @@ class SimbadQuery(_BaseCatalogQuery):
 
     def get_url(self, id, row=None):
         qid = urllib.parse.quote(id)
-        return f"//simbad.u-strasbg.fr/simbad/sim-id?Ident={qid}"
+        # The first host not marked down, so the link opens on the host that answered the search.
+        return f"//{self._servers.available()[0]}/simbad/sim-id?Ident={qid}"
 
     def add_distance_column(self, table):
         # Most objects have no distance measurement, and the unit is per row (pc, kpc or Mpc),

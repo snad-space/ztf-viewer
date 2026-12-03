@@ -169,3 +169,18 @@ def test_mid_body_read_timeout_falls_over():
         assert servers.call(query) == "mirror"
     finally:
         unavailable_catalogs.discard(servers._key("main"))
+
+
+def test_link_goes_to_the_mirror_while_the_main_host_is_down():
+    from ztf_viewer.catalogs import unavailable_catalogs
+    from ztf_viewer.catalogs.conesearch import SIMBAD_QUERY
+
+    main, mirror = SIMBAD_QUERY._servers.servers
+    # The live cone search above may have marked the main host down for real.
+    unavailable_catalogs.discard(SIMBAD_QUERY._servers._key(main))
+    assert SIMBAD_QUERY.get_url("HZ Her") == f"//{main}/simbad/sim-id?Ident=HZ%20Her"
+    unavailable_catalogs.add(SIMBAD_QUERY._servers._key(main))
+    try:
+        assert SIMBAD_QUERY.get_url("HZ Her") == f"//{mirror}/simbad/sim-id?Ident=HZ%20Her"
+    finally:
+        unavailable_catalogs.discard(SIMBAD_QUERY._servers._key(main))

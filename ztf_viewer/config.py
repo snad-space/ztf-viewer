@@ -77,9 +77,9 @@ SIMBAD_MAX_QUERIES_PER_SECOND = 8
 SIMBAD_RATE_LIMIT_MAX_WAIT = 10.0
 # SIMBAD hosts, main first; CfA runs its only mirror. A host that failed is skipped as long as a down catalog.
 SIMBAD_SERVERS = ["simbad.cds.unistra.fr", "simbad.harvard.edu"]
-# Per host, so a dead main host leaves time to ask the mirror. The mirror needs 10-20s to answer
+# Per host, so a dead main host leaves time to ask the mirror. The mirror needs ~15s to answer
 # a cone search with the measurement joins `SimbadQuery` asks for.
-SIMBAD_SERVER_TIMEOUT = (3.0, 20.0)  # (connect, read), seconds
+SIMBAD_SERVER_TIMEOUT = (3.0, 30.0)  # (connect, read), seconds
 # Sesame name resolver hosts, main first; the rest are VizieR mirrors.
 SESAME_SERVERS = [
     "https://cds.unistra.fr/cgi-bin/nph-sesame",
