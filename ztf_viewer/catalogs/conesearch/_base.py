@@ -7,7 +7,6 @@ import time
 
 logger = logging.getLogger(__name__)
 import urllib.parse
-from functools import partial
 from typing import ClassVar
 
 import httpx
@@ -22,9 +21,16 @@ from requests import RequestException
 
 from ztf_viewer.cache import cache
 from ztf_viewer.catalogs import find_ztf_oid, unavailable_catalogs, unavailable_catalogs_async
-from ztf_viewer.config import HATS_API_URL, TIMEOUT_CONESEARCH_API, TIMEOUT_HATS
+from ztf_viewer.config import (
+    HATS_API_URL,
+    TIMEOUT_CONESEARCH_API,
+    TIMEOUT_HATS,
+    VIZIER_SERVER_TIMEOUT,
+    VIZIER_SERVERS,
+)
 from ztf_viewer.exceptions import CatalogUnavailable, NotFound
 from ztf_viewer.http import get_client
+from ztf_viewer.mirrors import Mirrors
 from ztf_viewer.rate_limit import AsyncRateLimiter, RateLimitTimeout
 from ztf_viewer.util import async_timeout, compose_plus_minus_expression, safe_link, to_str
 
@@ -437,6 +443,10 @@ class _BaseVizierQuery(_BaseCatalogQuery):
     _ra_unit = "deg"
     _table_dec = "_DEJ2000"
     _vizier_columns: ClassVar[list] = ["*"]
+    # Shared by every VizieR catalog, so one query finding a host down spares the others.
+    _servers: ClassVar[Mirrors] = Mirrors("VizieR", VIZIER_SERVERS)
+    # Up to a full per-host timeout on every host.
+    _query_timeout_seconds: ClassVar[float] = len(VIZIER_SERVERS) * sum(VIZIER_SERVER_TIMEOUT)
 
     @property
     def _vizier_catalog(self) -> str:
@@ -444,12 +454,22 @@ class _BaseVizierQuery(_BaseCatalogQuery):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._query = Vizier(columns=["+_r", "_RAJ2000", "_DEJ2000"] + self._vizier_columns)
-        self._query_region = partial(self._query.query_region, catalog=self._vizier_catalog)
+        columns = ["+_r", "_RAJ2000", "_DEJ2000"] + self._vizier_columns
+        self._clients = {
+            server: Vizier(columns=columns, vizier_server=server, timeout=VIZIER_SERVER_TIMEOUT)
+            for server in self._servers.servers
+        }
+
+    def _query_region(self, coord, radius=None):
+        return self._servers.call(
+            lambda server: self._clients[server].query_region(coord, radius=radius, catalog=self._vizier_catalog)
+        )
 
     def get_url(self, id, row=None):
         id = to_str(id)
         id = urllib.parse.quote_plus(id)
         source_param = f"-source={self._vizier_catalog}"
         id_param = f"{self.id_column}={id}"
-        return f"//vizier.u-strasbg.fr/viz-bin/VizieR-6?-out.form=%2bH&{source_param}&{id_param}"
+        # The first host not marked down, so the link opens on the host that answered the search.
+        server = self._servers.available()[0]
+        return f"//{server}/viz-bin/VizieR-6?-out.form=%2bH&{source_param}&{id_param}"

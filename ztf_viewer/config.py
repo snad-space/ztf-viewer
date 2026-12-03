@@ -75,12 +75,21 @@ SIMBAD_MAX_QUERIES_PER_SECOND = 8
 # itself gets from `_BaseCatalogQuery`'s timeout decorator: a request that has already waited a
 # full query's worth of time for a slot is one whose user is unlikely to still be waiting.
 SIMBAD_RATE_LIMIT_MAX_WAIT = 10.0
-# SIMBAD hosts, main first; CfA runs its only mirror. A host that failed is skipped for a while.
+# SIMBAD hosts, main first; CfA runs its only mirror. A host that failed is skipped as long as a down catalog.
 SIMBAD_SERVERS = ["simbad.cds.unistra.fr", "simbad.harvard.edu"]
-SIMBAD_SERVER_DOWN_TTL = 5 * 60
-# Per host, so a dead main host leaves time to ask the mirror. The mirror needs 10-20s to answer
+# Per host, so a dead main host leaves time to ask the mirror. The mirror needs ~15s to answer
 # a cone search with the measurement joins `SimbadQuery` asks for.
-SIMBAD_SERVER_TIMEOUT = (3.0, 20.0)  # (connect, read), seconds
+SIMBAD_SERVER_TIMEOUT = (3.0, 30.0)  # (connect, read), seconds
+# Sesame name resolver hosts, main first; the rest are VizieR mirrors.
+SESAME_SERVERS = [
+    "https://cds.unistra.fr/cgi-bin/nph-sesame",
+    "https://vizier.cfa.harvard.edu/viz-bin/nph-sesame",
+    "https://vizier.idia.ac.za/viz-bin/nph-sesame",
+]
+SESAME_TIMEOUT = (3.0, 5.0)  # (connect, read) per host, seconds
+# VizieR hosts for catalog cone searches, main first.
+VIZIER_SERVERS = ["vizier.cds.unistra.fr", "vizier.cfa.harvard.edu", "vizier.idia.ac.za"]
+VIZIER_SERVER_TIMEOUT = (3.0, 5.0)  # (connect, read) per host, seconds
 
 # Must stay well under the deployed proxy's live 60s read-timeout default, in ms.
 WEBSOCKET_HEARTBEAT_INTERVAL_MS = int(os.environ.get("WEBSOCKET_HEARTBEAT_INTERVAL_MS", "20000"))

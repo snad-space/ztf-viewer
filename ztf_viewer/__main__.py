@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 import anyio.to_thread
 import uvicorn
 from astropy import units
-from astropy.coordinates import SkyCoord, get_icrs_coordinates
+from astropy.coordinates import SkyCoord
 from astropy.coordinates.name_resolve import NameResolveError
 from dash import Input, Output, State, dcc, html, no_update
 from dash.exceptions import PreventUpdate
@@ -19,6 +19,7 @@ from ztf_viewer import routes
 from ztf_viewer.akb import akb
 from ztf_viewer.app import app
 from ztf_viewer.catalogs.conesearch import ANTARES_QUERY, TNS_QUERY
+from ztf_viewer.catalogs.sesame import get_icrs_coordinates
 from ztf_viewer.catalogs.snad import SnadCatalogSource
 from ztf_viewer.config import THREAD_POOL_SIZE
 from ztf_viewer.exceptions import CatalogUnavailable, NotFound, UnAuthorized
