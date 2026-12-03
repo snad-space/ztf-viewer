@@ -404,17 +404,23 @@ class _BaseHatsQuery(_BaseCatalogQuery):
 
     async def _api_query_region(self, ra, dec, radius_arcsec) -> NestedFrame:
         """The rows of the cone, asked for as parquet."""
+        region = [{"type": "circle", "ra": ra, "dec": dec, "radius_arcsec": radius_arcsec}]
+        return await self._api_query(region=region, filters=self._hats_filter)
+
+    async def _api_query(self, *, region=None, filters=None) -> NestedFrame:
+        """The rows matching `region` and `filters`, asked for as parquet."""
         body = {
             "url": self._hats_url,
             "columns": self._hats_columns,
-            "region": [{"type": "circle", "ra": ra, "dec": dec, "radius_arcsec": radius_arcsec}],
             "format": "parquet",
             "streaming": True,
         }
+        if region is not None:
+            body["region"] = region
         if self._hats_row_limit is not None:
             body["limit"] = self._hats_row_limit
-        if self._hats_filter is not None:
-            body["filters"] = self._hats_filter
+        if filters is not None:
+            body["filters"] = filters
         start = time.perf_counter()
         response = await get_client().post(self._api_url, json=body, timeout=TIMEOUT_HATS)
         if response.status_code != 200:

@@ -8,6 +8,7 @@ from .fink_lsst import FinkLsstQuery
 from .fink_ztf import FinkZtfQuery
 from .gaia2dis import Gaia2Dis
 from .gaia_dr3 import GaiaDr3Query
+from .gaia_dr4 import GaiaDr4EpochPhotometryQuery
 from .gaia_edr3_dis import GaiaEdr3Dis
 from .gcvs import GcvsQuery
 from .macho import MachoQuery
@@ -34,6 +35,7 @@ FINK_LSST_QUERY = FinkLsstQuery("Fink LSST")
 FINK_ZTF_QUERY = FinkZtfQuery("Fink ZTF")
 GAIA2_DIS = Gaia2Dis("Gaia DR2 Distances")
 GAIA_DR3 = GaiaDr3Query("Gaia DR3")
+GAIA_DR4_EPOCH_PHOTOMETRY = GaiaDr4EpochPhotometryQuery("Gaia DR4 Epoch Photometry")
 GAIA_EDR3_DIS = GaiaEdr3Dis("Gaia EDR3 Distances")
 GCVS_QUERY = GcvsQuery("GCVS")
 MACHO_QUERY = MachoQuery("MACHO")

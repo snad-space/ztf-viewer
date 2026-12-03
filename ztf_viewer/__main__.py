@@ -500,6 +500,8 @@ async def app_select_by_url(pathname, search):
                             ", ",
                             html.A("Gaia DR3", href="//www.cosmos.esa.int/web/gaia/dr3"),
                             ", ",
+                            html.A("Gaia DR4", href="//www.cosmos.esa.int/web/gaia/dr4"),
+                            ", ",
                             html.A("Vizier", href="//vizier.u-strasbg.fr/viz-bin/VizieR"),
                             ".",
                             html.Br(),
