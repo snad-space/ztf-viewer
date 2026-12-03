@@ -55,6 +55,8 @@ class GaiaDr4VariClassifierQuery(_BaseHatsQuery):
     """
 
     id_column = "source_id"
+    # Same source_id as the Gaia DR4 table, already in the summary's names
+    summary_name = False
     _table_ra = "ra"
     _ra_unit = "deg"
     _table_dec = "dec"

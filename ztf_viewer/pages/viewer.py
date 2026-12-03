@@ -1818,6 +1818,8 @@ def _summary_catalog_elements(catalogs, catalog_tables):
         idx = np.argmin(table["separation"])
         row = table[idx]
         for table_field, display_name in SUMMARY_FIELDS.items():
+            if table_field == "__objname" and not query.summary_name:
+                continue
             try:
                 value = row[table_field]
                 if not isinstance(value, np.ndarray) and not isinstance(value, Quantity) and not value:
