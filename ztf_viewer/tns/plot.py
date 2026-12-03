@@ -42,12 +42,13 @@ def build_lightcurve_figure(data, det):
             array=df_filt['magerr'], 
             color=target_color, 
             thickness=1.5,
-            width=3,
+            width=4,
         ),
         mode='markers',
         marker=dict(
             size=10, 
-            color=target_color, 
+            color=target_color,
+            opacity=0.75,
             line=dict(width=0.3, color="black")
         ),
         name=f'{target_filter}-band',
@@ -71,7 +72,8 @@ def build_lightcurve_figure(data, det):
         mode='markers',
         marker=dict(
             size=10, 
-            color='gold', 
+            color='gold',
+            opacity=0.9,
             symbol='star',
             line=dict(width=0.3, color="black")
         ),
