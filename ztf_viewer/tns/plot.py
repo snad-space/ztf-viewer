@@ -41,13 +41,14 @@ def build_lightcurve_figure(data, det):
             type='data', 
             array=df_filt['magerr'], 
             color=target_color, 
-            thickness=1
+            thickness=1.5,
+            width=3,
         ),
         mode='markers',
         marker=dict(
             size=10, 
             color=target_color, 
-            line=dict(width=0.5, color="black")
+            line=dict(width=0.3, color="black")
         ),
         name=f'{target_filter}-band',
         customdata=df_filt[['date_str', 'filter']],
@@ -72,7 +73,7 @@ def build_lightcurve_figure(data, det):
             size=10, 
             color='gold', 
             symbol='star',
-            line=dict(width=0.5, color="black")
+            line=dict(width=0.3, color="black")
         ),
         name='Discovery',
         hovertemplate=(

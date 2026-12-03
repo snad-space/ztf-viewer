@@ -52,11 +52,19 @@ async def get_layout(pathname, search):
     dr = params.get("dr", "")
     back_href = f"/{dr}/view/{oid}" if oid and dr else "/"
 
-    default_reporter = "SNAD Reporter"
     try:
         default_reporter = await akb.username()
+        if not default_reporter:
+            raise ValueError("Empty username")
     except Exception as e:
-        print(f"Auth error (user is probably not logged in): {e}")
+        print(f"Auth error (access denied): {e}")
+        return html.Div([
+            html.H2("Access Denied", style={"color": "red", "textAlign": "center", "marginTop": "50px"}),
+            html.P("You must be logged into the SNAD ZTF Viewer to access the TNS submission page.", style={"textAlign": "center"}),
+            html.Div([
+                dcc.Link("Return to main page", href="/", style={**BTN_STYLE, "width": "220px", "margin": "20px auto", "display": "flex", "justifyContent": "center", "alignItems": "center", "fontFamily": "sans-serif"})
+            ])
+        ], style={"padding": "50px", "maxWidth": "600px", "margin": "0 auto"})
 
     lc = None
     try:
@@ -125,14 +133,18 @@ async def get_layout(pathname, search):
         html.Iframe(
             srcDoc="""
                 <script>
-                    var style = document.createElement('style');
-                    style.innerHTML = `
-                        #main-layout h1 { font-size: 0 !important; text-align: center !important; display: block !important; margin-bottom: 10px !important; margin-top: 10px !important; }
-                        #dr-title { display: none !important; }
-                        #username { display: none !important; }
-                        #header-logo { height: 90px !important; display: inline-block !important; margin: 0 auto !important; }
-                    `;
-                    window.parent.document.head.appendChild(style);
+                    setTimeout(function() {
+                        var style = document.createElement('style');
+                        style.innerHTML = `
+                            #main-layout h1 { font-size: 0 !important; text-align: center !important; display: block !important; margin: 0 !important; padding: 0 !important; }
+                            #dr-title { display: none !important; }
+                            #username { display: none !important; }
+                            #header-logo { height: 90px !important; display: inline-block !important; margin: 0 auto !important; }
+                            footer, .footer, #footer, .app-footer, #app-footer { text-align: center !important; display: block !important; width: 100% !important; }
+                            .container-fluid { padding-top: 0 !important; }
+                        `;
+                        window.parent.document.head.appendChild(style);
+                    }, 500);
                 </script>
             """,
             style={"display": "none"}
