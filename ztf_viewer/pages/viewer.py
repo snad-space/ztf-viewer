@@ -26,7 +26,7 @@ from ztf_viewer.app import app
 from ztf_viewer.catalogs.conesearch import (
     FINK_LSST_QUERY,
     FINK_ZTF_QUERY,
-    GAIA_DR3,
+    GAIA_DR4_EPOCH_PHOTOMETRY,
     MACHO_QUERY,
     PANSTARRS_DR2_QUERY,
     SKYMAPPER_DR4_QUERY,
@@ -1423,32 +1423,22 @@ async def get_gaia_lc_option(oid, dr, old):
     option = old.copy()
     ra, dec = await find_ztf_oid.get_coord(oid, dr)
     try:
-        row = await GAIA_DR3.find_closest(
-            ra, dec, radius_arcsec=ADDITIONAL_LC_SEARCH_RADIUS_ARCSEC, has_light_curve=True
-        )
+        row = await GAIA_DR4_EPOCH_PHOTOMETRY.find_closest(ra, dec, radius_arcsec=ADDITIONAL_LC_SEARCH_RADIUS_ARCSEC)
     except NotFound:
         option["label"] = f"Gaia object (not found in {ADDITIONAL_LC_SEARCH_RADIUS_ARCSEC}″)"
         option["disabled"] = True
+    except CatalogUnavailable:
+        option["label"] = "Gaia DR4 is unavailable now"
+        option["disabled"] = False
     else:
+        source_id = row[GAIA_DR4_EPOCH_PHOTOMETRY.id_column]
         option["label"] = html.Span(
             [
-                f'Gaia object {row[GAIA_DR3.id_column]} ({np.round(row["separation"], 1)}″), apparent',
+                f'Gaia object {source_id} ({np.round(row["separation"], 1)}″), apparent',
                 " ",
-                html.A("CSV", href=f"/gaia/csv/{row[GAIA_DR3.id_column]}"),
+                html.A("CSV", href=f"/gaia/csv/{source_id}"),
             ]
         )
-        option["disabled"] = False
-    # Check if we can load data
-    try:
-        _ = await GAIA_DR3.closest_light_curve(
-            ra,
-            dec,
-            radius_arcsec=ADDITIONAL_LC_SEARCH_RADIUS_ARCSEC,
-            fail_on_empty=False,
-            fail_on_unavailable=True,
-        )
-    except CatalogUnavailable:
-        option["label"] = "Gaia DataLink is unavailable now"
         option["disabled"] = False
     return option
 

@@ -16,7 +16,7 @@ from ztf_viewer.catalogs import find_ztf_oid
 from ztf_viewer.catalogs.conesearch import (
     FINK_LSST_QUERY,
     FINK_ZTF_QUERY,
-    GAIA_DR3,
+    GAIA_DR4_EPOCH_PHOTOMETRY,
     MACHO_QUERY,
     PANSTARRS_DR2_QUERY,
     SKYMAPPER_DR4_QUERY,
@@ -87,10 +87,10 @@ async def response_panstarrs_csv(obj_id: int):
 
 
 @app.server.api_route("/gaia/csv/{source_id}")
-def response_gaia_csv(source_id: int):
-    """Download Gaia DR3 epoch photometry for a given Source ID as CSV."""
+async def response_gaia_csv(source_id: int):
+    """Download Gaia DR4 epoch photometry for a given Source ID as CSV."""
     try:
-        lc = GAIA_DR3.light_curve(id=source_id)
+        lc = await GAIA_DR4_EPOCH_PHOTOMETRY.light_curve(id=source_id)
     except NotFound, CatalogUnavailable:
         return error_response("", 404)
     return _lc_to_csv_response(lc, f"gaia_{source_id}.csv")
