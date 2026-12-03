@@ -176,8 +176,9 @@ def test_link_goes_to_the_mirror_while_the_main_host_is_down():
     from ztf_viewer.catalogs.conesearch import SIMBAD_QUERY
 
     main, mirror = SIMBAD_QUERY._servers.servers
-    # The live cone search above may have marked the main host down for real.
+    # The live cone search above may have marked either host down for real.
     unavailable_catalogs.discard(SIMBAD_QUERY._servers._key(main))
+    unavailable_catalogs.discard(SIMBAD_QUERY._servers._key(mirror))
     assert SIMBAD_QUERY.get_url("HZ Her") == f"//{main}/simbad/sim-id?Ident=HZ%20Her"
     unavailable_catalogs.add(SIMBAD_QUERY._servers._key(main))
     try:

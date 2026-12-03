@@ -14,6 +14,8 @@ class Gaia2Dis(_BaseVizierQuery):
     """
 
     id_column = "Source"
+    # A Gaia source ID, which the Gaia DR4 table already gives the summary's names
+    summary_name = False
     columns: ClassVar[dict] = {
         "__link": "Source ID",
         "separation": "Separation, arcsec",
