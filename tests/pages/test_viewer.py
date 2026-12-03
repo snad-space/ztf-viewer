@@ -101,6 +101,7 @@ class _StubCatalogQuery:
         self._table = table
         self._exc = exc
         self._prob_class_columns = {}
+        self.summary_name = True
 
     @property
     def normalized_query_name(self):
