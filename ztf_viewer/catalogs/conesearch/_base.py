@@ -109,7 +109,7 @@ class _BaseCatalogQuery:
     redshift_column = None
     event_mjd_column = None
     _name_column = None
-    # False where the name repeats another catalog's, e.g. a second table over the same source IDs
+    # False leaves this catalog out of the summary's Name row, e.g. another table of Gaia sources
     summary_name = True
     _query_region = None
     _table_ra = None
