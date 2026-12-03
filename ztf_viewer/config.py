@@ -75,9 +75,8 @@ SIMBAD_MAX_QUERIES_PER_SECOND = 8
 # itself gets from `_BaseCatalogQuery`'s timeout decorator: a request that has already waited a
 # full query's worth of time for a slot is one whose user is unlikely to still be waiting.
 SIMBAD_RATE_LIMIT_MAX_WAIT = 10.0
-# SIMBAD hosts, main first; CfA runs its only mirror. A host that failed is skipped for a while.
+# SIMBAD hosts, main first; CfA runs its only mirror. A host that failed is skipped as long as a down catalog.
 SIMBAD_SERVERS = ["simbad.cds.unistra.fr", "simbad.harvard.edu"]
-SIMBAD_SERVER_DOWN_TTL = 5 * 60
 # Per host, so a dead main host leaves time to ask the mirror. The mirror needs 10-20s to answer
 # a cone search with the measurement joins `SimbadQuery` asks for.
 SIMBAD_SERVER_TIMEOUT = (3.0, 20.0)  # (connect, read), seconds

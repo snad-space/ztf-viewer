@@ -1,5 +1,4 @@
 import logging
-import threading
 import urllib.parse
 from typing import ClassVar
 
@@ -7,26 +6,20 @@ import numpy as np
 from astropy import units
 from astropy.table import hstack, vstack
 from astroquery.simbad import Simbad
-from cachetools import TTLCache
 from pyvo.dal import DALFormatError, DALServiceError
-from requests import RequestException
 from requests.adapters import HTTPAdapter
 
 from ztf_viewer.catalogs.conesearch._base import _BaseCatalogQuery
 from ztf_viewer.config import (
     SIMBAD_MAX_QUERIES_PER_SECOND,
     SIMBAD_RATE_LIMIT_MAX_WAIT,
-    SIMBAD_SERVER_DOWN_TTL,
     SIMBAD_SERVER_TIMEOUT,
     SIMBAD_SERVERS,
 )
+from ztf_viewer.mirrors import Mirrors
 from ztf_viewer.rate_limit import AsyncRateLimiter
 
 logger = logging.getLogger(__name__)
-
-
-class SimbadUnavailable(RequestException):
-    """No SIMBAD host answered; a RequestException so `find()` reports the catalog unavailable."""
 
 
 class _DefaultTimeoutAdapter(HTTPAdapter):
@@ -34,35 +27,6 @@ class _DefaultTimeoutAdapter(HTTPAdapter):
 
     def send(self, request, timeout=None, **kwargs):
         return super().send(request, timeout=SIMBAD_SERVER_TIMEOUT if timeout is None else timeout, **kwargs)
-
-
-class SimbadServers:
-    """SIMBAD hosts, main first; a host that failed is skipped for a while."""
-
-    def __init__(self, servers=SIMBAD_SERVERS, down_ttl=SIMBAD_SERVER_DOWN_TTL):
-        self.servers = servers
-        self._down = TTLCache(maxsize=len(self.servers), ttl=down_ttl)
-        # find() runs queries in worker threads, and TTLCache is not thread-safe.
-        self._lock = threading.Lock()
-
-    def available(self):
-        """Hosts to try in order; when every one is down, all of them rather than none."""
-        with self._lock:
-            up = [server for server in self.servers if server not in self._down]
-        return up or list(self.servers)
-
-    def call(self, func):
-        """``func(server)`` on each available host until one answers."""
-        for server in self.available():
-            try:
-                return func(server)
-            # pyvo wraps transport errors in these, and a read timeout mid-body in DALFormatError
-            except (OSError, DALServiceError, DALFormatError) as e:
-                error = e
-            logger.warning(f"SIMBAD host {server} failed: {error}")
-            with self._lock:
-                self._down[server] = None
-        raise SimbadUnavailable(f"No SIMBAD host answered, last error: {error}") from error
 
 
 class SimbadQuery(_BaseCatalogQuery):
@@ -98,7 +62,12 @@ class SimbadQuery(_BaseCatalogQuery):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._servers = SimbadServers()
+        self._servers = Mirrors(
+            "SIMBAD",
+            SIMBAD_SERVERS,
+            # pyvo wraps transport errors in these, and a read timeout mid-body in DALFormatError
+            errors=(OSError, DALServiceError, DALFormatError),
+        )
         self._clients = {}
 
     def _client(self, server):
