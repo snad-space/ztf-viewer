@@ -54,7 +54,7 @@ def load_snad_data(oid, dr="", cache_dir=SNAD_CACHE_DIR):
             return Table.from_pandas(pd.read_csv(io.StringIO(r.text)))
         except requests.exceptions.Timeout:
             time.sleep(2**attempt * 2)
-        except Exception:
+        except Exception:  # noqa: BLE001
             return None
     return None
 
@@ -68,8 +68,8 @@ def get_meta(oid, cache_dir=SNAD_CACHE_DIR):
             with open(cache_file) as f:
                 d = json.load(f)
                 return d.get("ra"), d.get("dec"), d.get("ztf_id", "None"), float(d.get("separation", 99.0))
-        except Exception:
-            pass
+        except Exception as e:  # noqa: BLE001
+            print(f"Ignored error: {e}")
 
     url = f"http://db.ztf.snad.space/api/v3/data/latest/oid/full/json?oid={oid}"
     try:
@@ -94,8 +94,8 @@ def get_meta(oid, cache_dir=SNAD_CACHE_DIR):
                         if sep < separation:
                             separation = sep
                             ztf_id = str(row["oid"])
-        except Exception:
-            pass
+        except Exception as e:  # noqa: BLE001
+            print(f"Ignored error: {e}")
 
         try:
             fink_url = "https://api.ztf.fink-portal.org/api/v1/conesearch"
@@ -112,14 +112,14 @@ def get_meta(oid, cache_dir=SNAD_CACHE_DIR):
                             if sep < separation:
                                 separation = sep
                                 ztf_id = obj["i:objectId"]
-        except Exception:
-            pass
+        except Exception as e:  # noqa: BLE001
+            print(f"Ignored error: {e}")
 
         with open(cache_file, "w") as f:
             json.dump({"ra": ra, "dec": dec, "ztf_id": ztf_id, "separation": separation}, f)
 
         return ra, dec, ztf_id, separation
-    except Exception:
+    except Exception:  # noqa: BLE001
         return None, None, "None", 99.0
 
 
@@ -144,7 +144,7 @@ def get_snad_name_from_catalog(oid, timeout=10):
                 prefix = last_name[: num_match.start(1)]
                 return f"{prefix}{next_num}"
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"Warning: Could not fetch SNAD catalog: {e}")
 
     return None
@@ -217,12 +217,12 @@ def is_already_submitted(ra, dec, discovery_datetime_str):
                             if diff_days < min_diff:
                                 min_diff = diff_days
                                 best_match = (tns_name, tns_date.iso, diff_days)
-                        except Exception:
-                            pass
+                        except Exception as e:  # noqa: BLE001
+                            print(f"Ignored error: {e}")
 
                 if best_match:
                     return True, best_match[0], best_match[1], best_match[2]
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"Error checking TNS: {e}")
 
     return False, None, None, 999.0
@@ -267,7 +267,7 @@ def upload_file_to_tns(file_url, oid, tns_url, api_key, bot_id, bot_name):
                 if isinstance(uploaded_files, list) and len(uploaded_files) > 0:
                     return uploaded_files[0]
         return None
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"Error uploading file: {e}")
         return None
 
@@ -328,8 +328,8 @@ def extract_tns_error(json_data):
         find_messages(feedback)
         if messages:
             return " ".join(messages)
-    except Exception:
-        pass
+    except Exception as e:  # noqa: BLE001
+        print(f"Ignored error: {e}")
     return None
 
 
@@ -368,13 +368,13 @@ def submit_report(url, payload, api_key, bot_id, bot_name):
                     if err_msg:
                         return None, err_msg
                     return None, f"Reply error HTTP {rr.status_code}: {rr.text[:500]}"
-            except Exception:
-                continue
+            except Exception as e:  # noqa: BLE001
+                print(f"Ignored: {e}"); continue
 
         return None, "Timeout waiting for TNS reply (No response after 5 attempts)."
     except requests.exceptions.RequestException as e:
         return None, f"Network error: {e!s}"
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return None, f"Unexpected error: {e!s}"
 
 
@@ -493,13 +493,10 @@ def update_snad_catalog(
         response = requests.post(url, json=payload, timeout=60)
         if response.status_code == 200:
             res_json = response.json()
-            if res_json.get("status") == "success":
-                return True
-            else:
-                return False
+            return res_json.get("status") == "success"
         else:
             print(f"HTTP Error: {response.status_code}")
             return False
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"Request Error: {e}")
         return False

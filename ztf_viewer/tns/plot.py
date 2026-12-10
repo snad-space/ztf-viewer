@@ -37,15 +37,15 @@ def build_lightcurve_figure(data, det):
         go.Scatter(
             x=df_filt["mjd"] - MJD_OFFSET,
             y=df_filt["mag"],
-            error_y=dict(
-                type="data",
-                array=df_filt["magerr"],
-                color=target_color,
-                thickness=1.5,
-                width=4,
-            ),
+            error_y={
+                "type":"data",
+                "array":df_filt["magerr"],
+                "color":target_color,
+                "thickness":1.5,
+                "width":4,
+            },
             mode="markers",
-            marker=dict(size=10, color=target_color, opacity=0.75, line=dict(width=0.3, color="black")),
+            marker={"size":10, "color":target_color, "opacity":0.75, "line":{"width":0.3, "color":"black"}},
             name=f"{target_filter}-band",
             customdata=df_filt[["date_str", "filter"]],
             hovertemplate=(
@@ -67,7 +67,7 @@ def build_lightcurve_figure(data, det):
             x=[det_mjd],
             y=[det_mag],
             mode="markers",
-            marker=dict(size=10, color="gold", opacity=0.9, symbol="star", line=dict(width=0.3, color="black")),
+            marker={"size":10, "color":"gold", "opacity":0.9, "symbol":"star", "line":{"width":0.3, "color":"black"}},
             name="Discovery",
             hovertemplate=(
                 "<b>Discovery</b><br>"
@@ -81,11 +81,11 @@ def build_lightcurve_figure(data, det):
     )
 
     fig.update_layout(
-        title=dict(text=f"Light curve ({target_filter}-band)", font=dict(color="black"), x=0.5, xanchor="center"),
+        title={"text":f"Light curve ({target_filter}-band)", "font":{"color":"black"}, "x":0.5, "xanchor":"center"},
         xaxis_title=f"mjd - {MJD_OFFSET}",
         yaxis_title="mag",
         height=450,
-        margin=dict(l=40, r=20, t=50, b=40),
+        margin={"l":40, "r":20, "t":50, "b":40},
         plot_bgcolor="#E8E8E8",
         hovermode="closest",
         showlegend=False,
@@ -96,8 +96,8 @@ def build_lightcurve_figure(data, det):
         showgrid=True,
         gridcolor="white",
         zeroline=False,
-        tickfont=dict(color="black"),
-        title_font=dict(color="black"),
+        tickfont={"color":"black"},
+        title_font={"color":"black"},
         title_standoff=0,
     )
 
@@ -105,8 +105,8 @@ def build_lightcurve_figure(data, det):
         showgrid=True,
         gridcolor="white",
         zeroline=False,
-        tickfont=dict(color="black"),
-        title_font=dict(color="black"),
+        tickfont={"color":"black"},
+        title_font={"color":"black"},
         title_standoff=0,
     )
 

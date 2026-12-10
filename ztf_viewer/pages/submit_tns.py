@@ -57,7 +57,7 @@ async def get_layout(pathname, search):
         default_reporter = await akb.username()
         if not default_reporter:
             raise ValueError("Empty username")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"Auth error (access denied): {e}")
         return html.Div(
             [
@@ -94,7 +94,7 @@ async def get_layout(pathname, search):
             lc = lc[np.isfinite(lc["mjd"]) & np.isfinite(lc["mag"]) & np.isfinite(lc["magerr"])]
             if len(lc) == 0:
                 lc = None
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"LC error: {e}")
 
     default_ref = "20.000"
@@ -104,7 +104,7 @@ async def get_layout(pathname, search):
         if not isinstance(ref_result, BaseException):
             default_ref = f"{(ref_result['mag'] + ref_result['magzp']):.3f}"
             default_err = f"{ref_result['sigmag']:.3f}"
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"Refmag error: {e}")
 
     if default_ref == "20.000" and lc is not None and len(lc) > 0:
@@ -115,7 +115,7 @@ async def get_layout(pathname, search):
                 val = float(np.median(faintest_half))
                 if np.isfinite(val):
                     default_ref = f"{val:.3f}"
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             print(f"Fallback error: {e}")
 
     default_mjd_start = "58000"
@@ -125,14 +125,14 @@ async def get_layout(pathname, search):
     ra, dec, ztf_id, separation = None, None, "None", 99.0
     try:
         ra, dec, ztf_id, separation = await asyncio.to_thread(helpers.get_meta, oid)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"Meta error: {e}")
     snad_name = "SNAD_UNKNOWN"
     try:
         fetched_name = await asyncio.to_thread(helpers.get_snad_name_from_catalog, oid)
         if fetched_name and fetched_name.strip():
             snad_name = fetched_name
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"SnadName error: {e}")
 
     separation = float(separation) if separation is not None else 99.0
@@ -449,8 +449,7 @@ def update_plot(ref_str, err_ref_str, mjd_start_str, lc_json):
         return no_update, "No detection found. Adjust refmag or MJD start.", None
 
     fig = build_lightcurve_figure(enriched, det)
-    t = Time(det["mjd"], format="mjd", scale="utc")
-
+    t = Time(det['mjd'], format='mjd', scale='utc')
     extracted = html.Div(
         [
             html.Div([html.B("Discovery date (UT): "), t.iso]),
@@ -536,9 +535,6 @@ def update_generated_text(
 
     if not det:
         return "No detection found. Please adjust the Refmag value."
-
-    t = Time(det["mjd"], format="mjd", scale="utc")
-    discovery_datetime_str = t.iso
 
     remark = get_remark_text(method, method_other, method_article, comment, oid_dr, internal_name, snad_name)
     phot_remark = helpers.build_phot_remark(internal_name, ref_str, oid_dr["oid"], det["filter"])
@@ -805,7 +801,7 @@ async def handle_submit(
                 style={"color": "red", "fontSize": "14px"},
             )
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"Catalog Exception: {e}")
         catalog_msg = html.Div(
             f"{mode_label} submitted, but catalog update crashed: {e}", style={"color": "red", "fontSize": "14px"}
