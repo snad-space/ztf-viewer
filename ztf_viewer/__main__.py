@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 
 import argparse
@@ -7,7 +6,6 @@ import logging
 import pathlib
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
-from dash import ctx
 
 import anyio.to_thread
 import uvicorn
@@ -31,8 +29,8 @@ from ztf_viewer.pages import lc_csv as _  # noqa: F811,F401
 from ztf_viewer.pages.akb_table import get_layout as get_anomalies_layout
 from ztf_viewer.pages.login import get_layout as get_login_layout
 from ztf_viewer.pages.search import get_layout as get_search_layout
-from ztf_viewer.pages.tags import get_layout as get_tags_layout
 from ztf_viewer.pages.submit_tns import get_layout as get_submit_tns_layout
+from ztf_viewer.pages.tags import get_layout as get_tags_layout
 from ztf_viewer.pages.viewer import get_layout as get_viewer_layout
 from ztf_viewer.procpool import shutdown_pool
 from ztf_viewer.util import DEFAULT_DR, YEAR, available_drs, list_join
@@ -88,12 +86,11 @@ app.layout = html.Div(
                     ],
                 ),
                 html.Div(id="username", style={"position": "absolute", "top": 0, "right": "1em"}),
-
-            ]              
+            ]
         ),
         html.Div(
             id="oid-search-bar",
-            children=[   
+            children=[
                 "ZTF DR OID or SNAD name ",
                 dcc.Input(
                     id="input-oid",
@@ -113,7 +110,7 @@ app.layout = html.Div(
                     id="button-oid",
                     n_clicks=0,
                 ),
-            ]
+            ],
         ),
         html.Div(
             id="coord-search-bar",
@@ -146,7 +143,7 @@ app.layout = html.Div(
                     id="button-coord-or-name",
                     n_clicks=0,
                 ),
-            ]
+            ],
         ),
         html.Div(id="page-content"),
         html.Footer(
@@ -647,12 +644,12 @@ def parse_args(args):
     parser.add_argument("--host", default="127.0.0.1")
     return parser.parse_args(args)
 
+
 @app.callback(
     Output("oid-search-bar", "style"),
     Output("coord-search-bar", "style"),
     Input("url", "pathname"),
 )
-
 def toggle_search_bars(pathname):
     if isinstance(pathname, str) and pathname.startswith("/submit-tns"):
         return {"display": "none"}, {"display": "none"}

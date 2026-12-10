@@ -1271,7 +1271,6 @@ app.callback(
         State("akb-description", "value"),
     ],
 )
-
 async def update_akb(n_clicks, oid, tags, description):
     if n_clicks == 0 or n_clicks is None or tags is None:
         raise PreventUpdate
@@ -2831,21 +2830,13 @@ async def set_lc_table(oid, dr, min_mjd, max_mjd):
         raise PreventUpdate
     return await find_ztf_oid.get_lc(oid, dr, min_mjd=min_mjd, max_mjd=max_mjd)
 
-@app.callback(
-    Output("tns-button-container", "children"),
-    Input("oid", "children"),
-    State("dr", "children")
-)
 
-@app.callback(
-    Output("tns-button-container", "children"),
-    Input("oid", "children"),
-    State("dr", "children")
-)
+@app.callback(Output("tns-button-container", "children"), Input("oid", "children"), State("dr", "children"))
+@app.callback(Output("tns-button-container", "children"), Input("oid", "children"), State("dr", "children"))
 async def update_tns_button(oid, dr):
     if not await akb.is_token_valid():
         return html.Div()
-        
+
     return dcc.Link(
         "Submit to TNS",
         href=f"/submit-tns?oid={oid}&dr={dr}",
