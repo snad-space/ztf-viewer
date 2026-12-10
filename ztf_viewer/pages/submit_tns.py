@@ -449,7 +449,7 @@ def update_plot(ref_str, err_ref_str, mjd_start_str, lc_json):
         return no_update, "No detection found. Adjust refmag or MJD start.", None
 
     fig = build_lightcurve_figure(enriched, det)
-    t = Time(det['mjd'], format='mjd', scale='utc')
+    t = Time(det["mjd"], format="mjd", scale="utc")
     extracted = html.Div(
         [
             html.Div([html.B("Discovery date (UT): "), t.iso]),

@@ -369,7 +369,8 @@ def submit_report(url, payload, api_key, bot_id, bot_name):
                         return None, err_msg
                     return None, f"Reply error HTTP {rr.status_code}: {rr.text[:500]}"
             except Exception as e:  # noqa: BLE001
-                print(f"Ignored: {e}"); continue
+                print(f"Ignored: {e}")
+                continue
 
         return None, "Timeout waiting for TNS reply (No response after 5 attempts)."
     except requests.exceptions.RequestException as e:
