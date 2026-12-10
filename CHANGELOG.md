@@ -6,9 +6,20 @@ Version schema is `year.month.num_release`
 
 ## [Unreleased]
 
+## [2026.12.0] 2026 December 10
+
 ### Changed
 
 - TESS light curves are in AB magnitudes https://github.com/snad-space/ztf-viewer/issues/799
+- Gaia light curves come from Gaia DR4 epoch photometry, in AB magnitudes https://github.com/snad-space/ztf-viewer/pull/812
+- "Gaia DR3" table is replaced with "Gaia DR4" https://github.com/snad-space/ztf-viewer/pull/814
+- SIMBAD, VizieR catalogs and name resolving fall over to CfA and IDIA mirrors when CDS is down https://github.com/snad-space/ztf-viewer/pull/811
+
+### Added
+
+- SkyMapper DR4 light curves https://github.com/snad-space/ztf-viewer/pull/800
+- MACHO light curves https://github.com/snad-space/ztf-viewer/pull/801
+- "Gaia DR4 Variability" table, its best class goes to the summary https://github.com/snad-space/ztf-viewer/pull/814
 
 ## [2026.11.0] 2026 November 2
 
