@@ -31,6 +31,7 @@ from ztf_viewer.pages import lc_csv as _  # noqa: F811,F401
 from ztf_viewer.pages.akb_table import get_layout as get_anomalies_layout
 from ztf_viewer.pages.login import get_layout as get_login_layout
 from ztf_viewer.pages.search import get_layout as get_search_layout
+from ztf_viewer.pages.submit_tns import get_layout as get_submit_tns_layout
 from ztf_viewer.pages.tags import get_layout as get_tags_layout
 from ztf_viewer.pages.viewer import get_layout as get_viewer_layout
 from ztf_viewer.procpool import shutdown_pool
@@ -87,6 +88,11 @@ app.layout = html.Div(
                     ],
                 ),
                 html.Div(id="username", style={"position": "absolute", "top": 0, "right": "1em"}),
+            ]
+        ),
+        html.Div(
+            id="oid-search-bar",
+            children=[
                 "ZTF DR OID or SNAD name ",
                 dcc.Input(
                     id="input-oid",
@@ -106,10 +112,11 @@ app.layout = html.Div(
                     id="button-oid",
                     n_clicks=0,
                 ),
-            ]
+            ],
         ),
         html.Div(
-            [
+            id="coord-search-bar",
+            children=[
                 "Coordinates or name ",
                 dcc.Input(
                     id="input-coord-or-name",
@@ -138,7 +145,7 @@ app.layout = html.Div(
                     id="button-coord-or-name",
                     n_clicks=0,
                 ),
-            ]
+            ],
         ),
         html.Div(id="page-content"),
         html.Footer(
@@ -639,6 +646,12 @@ archivePrefix = {arXiv},
             no_update,
             no_update,
         ]
+    if routes.SUBMIT_TNS.search(pathname):
+        return [
+            await get_submit_tns_layout(pathname, search),
+            no_update,
+            no_update,
+        ]
     return [
         html.H1("404"),
         no_update,
@@ -650,6 +663,17 @@ def parse_args(args):
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", default="127.0.0.1")
     return parser.parse_args(args)
+
+
+@app.callback(
+    Output("oid-search-bar", "style"),
+    Output("coord-search-bar", "style"),
+    Input("url", "pathname"),
+)
+def toggle_search_bars(pathname):
+    if isinstance(pathname, str) and pathname.startswith("/submit-tns"):
+        return {"display": "none"}, {"display": "none"}
+    return {}, {}
 
 
 if __name__ == "__main__":
