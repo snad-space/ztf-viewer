@@ -1,0 +1,57 @@
+# Anubis policy for ztf.snad.space.
+#
+# Built-in defaults (imported at the end): browser-like user agents (Mozilla|Opera)
+# get a proof-of-work challenge, known AI crawlers are denied, major search engines
+# are allowed, and non-browser clients (curl, python-requests, httpx, ...) pass.
+#
+# The rules below deny additional crawlers that are not in Anubis' built-in lists.
+# Rules are evaluated top to bottom, the first DENY/ALLOW/CHALLENGE match wins.
+bots:
+  # Distributed headless-Chrome crawler (UA "X11; Linux x86_64 ... Chrome/159") seen in
+  # our nginx logs on 2026-12-22: ~2500 IPs, ~80k requests per 30 min, runs JavaScript,
+  # so it would solve proof-of-work challenges. All its IPs came from these leased
+  # (IPXO) and datacenter blocks, per whois. Revisit when the crawler moves.
+  - name: headless-crawler-networks
+    action: DENY
+    remote_addresses:
+      - 188.222.0.0/15     # SKY-LEASED-IPXO
+      - 51.19.128.0/17     # SKY-LEASED-IPXO
+      - 78.231.0.0/16      # IPXO-PROXAD-1
+      - 166.0.0.0/15       # Ace Data Centers
+      - 142.111.0.0/16     # Ace Data Centers II
+      - 198.20.128.0/19    # Ace Data Centers II
+      - 23.27.0.0/16       # Ace Data Centers II
+      - 74.0.0.0/15        # MEGAPATH-BLK (GTT)
+      - 179.236.148.0/22   # "RCN", sub-allocated by Ace Data Centers
+
+  # Seen in our nginx logs, heavy and not covered by Anubis defaults.
+  # Baiduspider-render executes JavaScript, so a challenge alone may not stop it.
+  - name: crawlers-from-our-logs
+    action: DENY
+    user_agent_regex: >-
+      (?i)\b(?:Reflectionbot|Baiduspider(?:-render)?|SemrushBot|Querit(?:-SearchBot|Bot)|KeenableBot)\b
+
+  # AI data/search crawlers from https://github.com/ai-robots-txt/ai.robots.txt
+  # missing from Anubis' ai-catchall. User-triggered assistants and coding agents
+  # (ChatGPT-User, Claude-Code, Cursor, ...) and ambiguous one-word tokens are left out.
+  - name: ai-crawlers-extra
+    action: DENY
+    user_agent_regex: >-
+      (?i)\b(?:AddSearchBot|AgentDataBot|AIWebIndex|Amzn-SearchBot|Andibot|Anomura|ApifyBot|ApifyWebsiteContentCrawler|Aranet-SearchBot|AwarioBot|AwarioRssBot|AwarioSmartBot|AzureAI-SearchBot|bedrockbot|BixelBot|Bravebot|Brightbot|Channel3Bot|ChatGLM-Spider|ClarityBot|Cloudflare-AutoRAG|CloudflareBrowserRenderingCrawler|CloudVertexBot|CragCrawler|Crawl4AI|Datenbank Crawler|DeepSeekBot|DoubaoBot|EchoboxBot|ElevenlabsCrawler|ERNIEBot|ExaBot|ExaSearchBot|FreeSerpAIBot|GeneralRetrievalBot|GrokBot|HenkBot|Hunyuan|iAskBot|iaskspider|imageSpider|Kimi-SearchBot|KimiBot|KunatoCrawler|laion-huggingface-processor|LAIONDownloader|Lightpanda|LinkupBot|MistralAI-Index|MistralAI-Training|MoonshotBot|MyCentralAIScraperBot|NagetBot|netEstate Imprint Crawler|Panscient|PhindBot|Poseidon Research Crawler|QwenBot|SBIntuitionsBot|ScryBot|ShapBot|SofyaBot|TavilyBot|TerraCotta|Thinkbot|WARDBot|webzio-extended|WRTNBot|xAI-Grok|YandexAdditional(?:Bot)?|YiBot|ZanistaBot)\b
+
+  # SEO/backlink/marketing crawlers and site rippers, curated from
+  # https://github.com/mitchellkrogza/nginx-ultimate-bad-bot-blocker
+  # (generic HTTP libraries and real browsers from that list are left out on purpose).
+  - name: seo-and-scraper-crawlers
+    action: DENY
+    user_agent_regex: >-
+      (?i)\b(?:AhrefsBot|MJ12bot|Majestic-SEO|DotBot|BLEXBot|DataForSeoBot|serpstatbot|Barkrowler|SeekportBot|MegaIndex\.ru|linkdexbot|SEOkicks|SeobilityBot|SiteAuditBot|SplitSignalBot|SEOlyticsCrawler|SearchmetricsBot|SISTRIX|OnCrawl|Screaming Frog|BuiltWith|ZoominfoBot|MauiBot|DomainStatsBot|DomainCrawler|ExtLinksBot|BacklinksExtendedBot|Cocolyzebot|Sogou web spider|sogouspider|360Spider|HaosouSpider|YoudaoBot|Sosospider|TurnitinBot|Trendictionbot|Mediatoolkitbot|Brandwatch|magpie-crawler|NetcraftSurveyAgent|HTTrack|WinHTTrack|SiteSucker|WebCopier|WebZIP|Offline Explorer|WebStripper|WebReaper|CyotekWebCopy|Teleport ?Pro)\b
+
+  - import: (data)/meta/default-config.yaml
+
+# Link previews (Slack, Telegram, Mastodon, ...) of challenged clients get the page's
+# own og:* tags (ztf_viewer/social.py) instead of the challenge page.
+openGraph:
+  enabled: true
+  considerHost: false # one Anubis instance per host
+  ttl: 24h

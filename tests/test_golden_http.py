@@ -168,6 +168,19 @@ def test_favicon_bytes_match_the_logo_file(client):
     assert _body(response) == logo_path.read_bytes()
 
 
+def test_robots_txt_bytes_match_the_static_file(client):
+    """`/robots.txt` must be our file, not Dash's index shell, which the `{path:path}` catch-all
+    would otherwise serve with a 200 for any unregistered path.
+    """
+    response = client.get("/robots.txt")
+
+    assert response.status_code == 200
+    assert "text/plain" in _content_type(response)
+
+    robots_path = _PACKAGE_ROOT / "static" / "txt" / "robots.txt"
+    assert _body(response) == robots_path.read_bytes()
+
+
 def test_site_card_is_served_where_the_preview_tags_point(client):
     """The tag and the route live in two files, which is how they would come to disagree."""
     from ztf_viewer.social import SITE_CARD_PATH

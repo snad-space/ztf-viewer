@@ -14,7 +14,9 @@ updates:
     schedule:
       interval: "monthly"
   - package-ecosystem: "docker"
-    directory: "/"
+    directories:
+      - "/"
+      - "/anubis"
     schedule:
       interval: "monthly"
   - package-ecosystem: "docker-compose"

@@ -82,6 +82,7 @@ ztf_viewer = [
     "static/img/*",
     "static/js/*",
     "static/js9/*",
+    "static/txt/*",
 ]
 
 [tool.pytest.ini_options]
