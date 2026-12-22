@@ -6,10 +6,11 @@ Version schema is `year.month.num_release`
 
 ## [Unreleased]
 
+## [2026.12.1] 2026 December 22
+
 ### Added
 
-- Bot protection with [Anubis](https://anubis.techaro.lol) in front of the viewer, blocking AI and SEO crawlers and a distributed headless crawler
-- `/robots.txt`, keeping crawlers to the front page
+- Bot protection with [Anubis](https://anubis.techaro.lol) in front of the viewer, blocking AI and SEO crawlers
 
 ## [2026.12.0] 2026 December 10
 
