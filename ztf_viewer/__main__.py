@@ -27,7 +27,8 @@ from ztf_viewer.http import aclose_client
 from ztf_viewer.pages import favicon as _
 from ztf_viewer.pages import features_csv as _  # noqa: F811
 from ztf_viewer.pages import figure as _  # noqa: F811
-from ztf_viewer.pages import lc_csv as _  # noqa: F811,F401
+from ztf_viewer.pages import lc_csv as _  # noqa: F811
+from ztf_viewer.pages import robots as _  # noqa: F811,F401
 from ztf_viewer.pages.akb_table import get_layout as get_anomalies_layout
 from ztf_viewer.pages.login import get_layout as get_login_layout
 from ztf_viewer.pages.search import get_layout as get_search_layout

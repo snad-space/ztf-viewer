@@ -16,7 +16,24 @@ services:
       - OGLE_III_API_URL=http://ogle3.snad.space
       - ZTF_PERIODIC_API_URL=http://periodic.ztf.snad.space
       - TNS_API_URL=http://tns.snad.space
+    networks:
+      - app
+    depends_on:
+      - redis
+    restart: always
+
+  # Bot challenge in front of the viewer: nginx-proxy routes ztf.snad.space here,
+  # Anubis forwards passing requests to the app over the internal network.
+  ztf-web-viewer-anubis:
+    build: ./anubis
+    # ED25519_PRIVATE_KEY_HEX=<openssl rand -hex 32>: keeps challenge cookies valid across restarts
+    env_file: ./anubis/secret.env
+    environment:
+      - BIND=:8923
+      - TARGET=http://ztf-web-viewer-app:80
       - VIRTUAL_HOST=ztf.snad.space
+      - WEBMASTER_EMAIL=kostya@snad.space
+      - VIRTUAL_PORT=8923
       - DYNDNS_HOST=ztf.snad.space
       - LETSENCRYPT_HOST=ztf.snad.space
       - LETSENCRYPT_EMAIL=letsencrypt@snad.space
@@ -24,7 +41,7 @@ services:
       - app
       - proxy
     depends_on:
-      - redis
+      - ztf-web-viewer-app
     restart: always
 
 networks:

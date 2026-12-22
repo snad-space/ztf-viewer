@@ -14,8 +14,21 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
+    networks:
+      - app
+    depends_on:
+      - redis
+    restart: always
+
+  # Bot challenge in front of the viewer, same as production (see docker-compose.yml).
+  ztf-web-viewer-anubis:
+    build: ./anubis
     environment:
+      - BIND=:8923
+      - TARGET=http://ztf-web-viewer-app:80
       - VIRTUAL_HOST=${SUBDOMAIN}.ztf.snad.space
+      - WEBMASTER_EMAIL=kostya@snad.space
+      - VIRTUAL_PORT=8923
       - DYNDNS_HOST=${SUBDOMAIN}.ztf.snad.space
       - LETSENCRYPT_HOST=${SUBDOMAIN}.ztf.snad.space
       - LETSENCRYPT_EMAIL=letsencrypt@snad.space
@@ -23,7 +36,7 @@ services:
       - app
       - proxy
     depends_on:
-      - redis
+      - ztf-web-viewer-app
     restart: always
 
 networks:
